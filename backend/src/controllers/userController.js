@@ -4,6 +4,8 @@ const Order = require('../models/Order');
 const bcrypt = require('bcryptjs');
 
 const userController = {
+
+    // ================= PROFILE =================
     getProfile: async (req, res) => {
         try {
             const user = await User.findById(req.user.id);
@@ -15,14 +17,26 @@ const userController = {
 
     updateProfile: async (req, res) => {
         try {
-            const avatar = req.file ? req.file.path : req.body.avatar;
-            await User.update(req.user.id, { ...req.body, avatar });
+            // clone body để tránh undefined override
+            const payload = { ...req.body };
+
+            // chỉ thêm avatar nếu có upload
+            if (req.file) {
+                payload.avatar = req.file.path;
+            }
+
+            // DEBUG (nếu cần)
+            console.log('UPDATE PAYLOAD =', payload);
+
+            await User.update(req.user.id, payload);
+
             res.json({ message: 'Cập nhật thông tin thành công' });
         } catch (error) {
             res.status(500).json({ message: error.message });
         }
     },
 
+    // ================= PASSWORD =================
     changePassword: async (req, res) => {
         try {
             const { currentPassword, newPassword, confirmPassword } = req.body;
@@ -60,6 +74,7 @@ const userController = {
         }
     },
 
+    // ================= ADMIN =================
     getAdminStats: async (req, res) => {
         try {
             const totalUsers = await User.countUsers();
@@ -76,27 +91,42 @@ const userController = {
             res.status(500).json({ message: error.message });
         }
     },
-    
+
     getAllUsers: async (req, res) => {
-    try {
-        const users = await User.getAllUsers();
-        res.json(users);
-    } catch (error) {
-        res.status(500).json({ message: error.message });
-    }
-},
+        try {
+            const users = await User.getAllUsers();
+            res.json(users);
+        } catch (error) {
+            res.status(500).json({ message: error.message });
+        }
+    },
 
-updateUserRole: async (req, res) => {
-    try {
-        const { id } = req.params;
-        const { role } = req.body;
+    updateUserRole: async (req, res) => {
+        try {
+            const { id } = req.params;
+            const { role } = req.body;
 
-        await User.updateRole(id, role);
-        res.json({ message: 'Cập nhật vai trò thành công' });
-    } catch (error) {
-        res.status(500).json({ message: error.message });
-    }
-},
+            await User.updateRole(id, role);
+            res.json({ message: 'Cập nhật vai trò thành công' });
+        } catch (error) {
+            res.status(500).json({ message: error.message });
+        }
+    },
+
+    deleteUser: async (req, res) => {
+        try {
+            const { id } = req.params;
+
+            if (Number(id) === req.user.id) {
+                return res.status(400).json({ message: 'Bạn không thể tự xóa chính mình' });
+            }
+
+            await User.deleteUser(id);
+            res.json({ message: 'Xóa thành viên thành công' });
+        } catch (error) {
+            res.status(500).json({ message: error.message });
+        }
+    },
 
 };
 

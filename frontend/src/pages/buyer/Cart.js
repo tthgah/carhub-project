@@ -4,6 +4,8 @@ import { Trash2, ShoppingCart } from 'lucide-react';
 import cartService from '../../services/cartService';
 import CustomButton from '../../components/ui/CustomButton';
 
+const FIXED_DEPOSIT = 50000000;
+
 const Cart = () => {
   const [cartItems, setCartItems] = useState([]);
   const navigate = useNavigate();
@@ -22,7 +24,22 @@ const Cart = () => {
     setCartItems([]);
   };
 
-  const totalPrice = cartItems.reduce((sum, item) => sum + Number(item.price || 0), 0);
+  const totalCarPrice = cartItems.reduce(
+    (sum, item) => sum + Number(item.price || 0),
+    0
+  );
+
+  const depositAmount =
+    cartItems.length > 0 ? Math.min(FIXED_DEPOSIT, totalCarPrice) : 0;
+
+  const remainingAmount = totalCarPrice - depositAmount;
+
+  const formatCurrency = (amount) => {
+    return new Intl.NumberFormat('vi-VN', {
+      style: 'currency',
+      currency: 'VND',
+    }).format(amount || 0);
+  };
 
   if (cartItems.length === 0) {
     return (
@@ -54,7 +71,7 @@ const Cart = () => {
           {cartItems.map((item) => (
             <div
               key={item.id}
-              className="bg-[#111111] border border-gray-800 rounded-2xl p-4 flex gap-4"
+              className="bg-[#111111] border border-gray-800 rounded-2xl p-4 flex gap-4 hover:border-blue-500/30 transition"
             >
               <img
                 src={item.images?.split(',')[0]}
@@ -66,11 +83,13 @@ const Cart = () => {
                 <h3 className="text-xl font-bold">
                   {item.brand} {item.model_name}
                 </h3>
+
                 <p className="text-blue-400 font-semibold mt-2">
-                  {new Intl.NumberFormat('vi-VN', {
-                    style: 'currency',
-                    currency: 'VND',
-                  }).format(item.price)}
+                  Giá xe: {formatCurrency(item.price)}
+                </p>
+
+                <p className="text-yellow-400 text-sm mt-1 font-medium">
+                  Đơn hàng này cọc cố định: {formatCurrency(depositAmount)}
                 </p>
 
                 <p className="text-sm text-gray-400 mt-2">
@@ -96,21 +115,37 @@ const Cart = () => {
             <span>{cartItems.length}</span>
           </div>
 
-          <div className="flex justify-between text-lg font-bold border-t border-gray-800 pt-4">
-            <span>Tổng tiền</span>
-            <span className="text-blue-400">
-              {new Intl.NumberFormat('vi-VN', {
-                style: 'currency',
-                currency: 'VND',
-              }).format(totalPrice)}
-            </span>
+          <div className="border-t border-gray-800 pt-4 space-y-3">
+            <div className="flex justify-between text-gray-400">
+              <span>Tổng giá xe</span>
+              <span>{formatCurrency(totalCarPrice)}</span>
+            </div>
+
+            <div className="flex justify-between text-yellow-400 font-bold text-lg">
+              <span>Tiền cọc cố định</span>
+              <span>{formatCurrency(depositAmount)}</span>
+            </div>
+
+            <div className="flex justify-between text-gray-400">
+              <span>Còn lại</span>
+              <span>{formatCurrency(remainingAmount)}</span>
+            </div>
+          </div>
+
+          <div className="text-sm text-gray-500 leading-relaxed border-t border-gray-800 pt-4">
+            Bạn chỉ cần thanh toán{' '}
+            <span className="text-yellow-400 font-semibold">
+              50.000.000đ tiền cọc
+            </span>{' '}
+            để giữ toàn bộ xe trong đơn hàng. Phần còn lại sẽ thanh toán sau khi
+            hoàn tất giao dịch.
           </div>
 
           <CustomButton
             onClick={() => navigate('/checkout')}
             className="w-full h-14 text-lg"
           >
-            Tiến hành đặt hàng
+            Tiến hành đặt cọc
           </CustomButton>
         </div>
       </div>

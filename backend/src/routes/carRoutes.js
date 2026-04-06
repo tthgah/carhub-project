@@ -18,6 +18,15 @@ router.get(
   carController.getPendingCars
 );
 
+// @route   GET /api/cars/admin/all
+// @desc    Admin lấy tất cả xe trong hệ thống
+router.get(
+  '/admin/all',
+  protect,
+  authorize('admin'),
+  carController.getAllCarsForAdmin
+);
+
 // @route   GET /api/cars/seller/stats
 // @desc    Seller lấy thống kê dashboard
 router.get(
@@ -51,17 +60,21 @@ router.put(
   '/seller/:id',
   protect,
   authorize('seller'),
-  upload.array('images', 10),
+  upload.fields([
+    { name: 'images', maxCount: 10 },
+    { name: 'hero_image', maxCount: 1 }
+  ]),
   carController.updateSellerCar
 );
 
-// @route   POST /api/cars/post-car
-// @desc    Người bán đăng tin
 router.post(
   '/post-car',
   protect,
   authorize('seller'),
-  upload.array('images', 10),
+  upload.fields([
+    { name: 'images', maxCount: 10 },
+    { name: 'hero_image', maxCount: 1 }
+  ]),
   carController.postCar
 );
 
@@ -76,7 +89,13 @@ router.put(
 
 // @route   GET /api/cars/:id
 // @desc    Lấy chi tiết xe
-// LUÔN để route động ở cuối
 router.get('/:id', carController.getCarById);
+
+router.delete(
+  '/seller/:id',
+  protect,
+  authorize('seller'),
+  carController.deleteSellerCar
+);
 
 module.exports = router;

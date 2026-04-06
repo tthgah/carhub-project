@@ -1,10 +1,10 @@
 const express = require('express');
 const router = express.Router();
 const paymentController = require('../controllers/paymentController');
+const { protect } = require('../middleware/authMiddleware');
 
-// @route   POST /api/payment/callback
-// @desc    Nhận phản hồi từ cổng thanh toán để cập nhật đơn hàng
-// Lưu ý: Route này thường để công khai để Server-to-Server gọi IPN
-router.post('/callback', paymentController.handlePaymentCallback);
+router.post('/create', protect, paymentController.createPayment);
+router.post('/fake-result', protect, paymentController.updateFakePaymentResult);
+router.get('/status/:orderId', protect, paymentController.checkStatus);
 
 module.exports = router;
