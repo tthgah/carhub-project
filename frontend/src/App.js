@@ -22,9 +22,8 @@ import Inventory from './pages/buyer/Inventory';
 import Cart from './pages/buyer/Cart';
 import Checkout from './pages/buyer/Checkout';
 import MyOrders from './pages/buyer/MyOrders';
-import FakeZaloPayGateway from './pages/buyer/FakeZaloPayGateway';
 import PaymentResult from "./pages/buyer/PaymentResult";
-import FakeMomoGateway from './pages/buyer/FakeMomoGateway';
+
 
 // --- SELLER PAGES ---
 import SellerDashboard from './pages/seller/Dashboard';
@@ -119,8 +118,6 @@ function AppContent() {
             <Route path="/cart" element={<Cart />} />
             <Route path="/checkout" element={<Checkout />} />
             <Route path="/my-orders" element={<MyOrders />} />
-            <Route path="/fake-zalopay-gateway" element={<FakeZaloPayGateway />} />
-            <Route path="/fake-momo-gateway" element={<FakeMomoGateway />} />
             <Route path="/payment-result" element={<PaymentResult />} />
           </Route>
 

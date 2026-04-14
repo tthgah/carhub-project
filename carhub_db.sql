@@ -6,7 +6,7 @@
 -- Generation Time: Apr 03, 2026 at 07:58 AM
 -- Server version: 10.4.32-MariaDB
 -- PHP Version: 8.2.12
-
+USE carhub_db;
 SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
 START TRANSACTION;
 SET time_zone = "+00:00";
@@ -156,7 +156,7 @@ CREATE TABLE `users` (
 --
 
 INSERT INTO `users` (`id`, `name`, `email`, `password`, `role`, `phone`, `avatar`, `created_at`, `reset_password_token`, `reset_password_expire`, `address`) VALUES
-(1, 'Hoang Anh', 'anhhhh253@gmail.com', '$2b$10$N9JWDs.VteZExX9UUT8CVO4QxFik6kNAD/ah8TxH5vuWY0mSm.hL.', 'seller', '0123456789', NULL, '2026-03-07 08:44:55', NULL, NULL, 'Porsche Sài Gòn, Đường D2, Khu phố 6, Phường Tân Thuận, Ho Chi Minh City, 72800, Vietnam'),
+(1, 'Hoang Anh', 'congchuabongbongs23@gmail.com', '$2b$10$N9JWDs.VteZExX9UUT8CVO4QxFik6kNAD/ah8TxH5vuWY0mSm.hL.', 'seller', '0123456789', NULL, '2026-03-07 08:44:55', NULL, NULL, 'Porsche Sài Gòn, Đường D2, Khu phố 6, Phường Tân Thuận, Ho Chi Minh City, 72800, Vietnam'),
 (2, 'Kaison', 'kaison@gmail.com', '$2b$10$3HuS2TM2WuSWsdo2MiuUjuMvxz7u8SV27k.YrXzTHDg5EFGTFT/gS', 'buyer', '0123456789', NULL, '2026-03-07 08:46:33', NULL, NULL, 'Tháp C4 - Chung cư Picity, 9A, Đường Thạnh Xuân 13, Khu phố 55, Phường Thới An, Thuận An, Ho Chi Minh City, 71515, Vietnam'),
 (3, 'System Admin', 'admin@carhub.com', '$2b$10$wKk0nd25JGFu0Ya/H/rsrukibgUQE/c0XsnTRNg5h7bEmBhGvlBQq', 'admin', NULL, NULL, '2026-03-07 08:57:59', NULL, NULL, NULL);
 

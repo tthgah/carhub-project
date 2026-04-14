@@ -52,8 +52,8 @@ const Order = {
         phone_number,
         address,
         paymentMethod,
-        paymentType || 'deposit_10_percent',
-        order_status || 'pending',
+        paymentType || 'deposit_fixed_50m_per_order',
+        order_status || 'pending_payment',
       ]);
 
       const orderId = orderResult.insertId;
@@ -90,8 +90,8 @@ const Order = {
         paymentStatus = ?,
         paymentDate = NOW(),
         order_status = CASE
-          WHEN ? = 'paid' THEN 'pending'
-          WHEN ? = 'failed' THEN 'cancelled'
+          WHEN ? = 'paid' THEN 'paid_waiting_seller_confirm'
+          WHEN ? = 'failed' THEN 'pending_payment'
           ELSE order_status
         END
       WHERE id = ?
@@ -283,7 +283,8 @@ const Order = {
       SELECT
         COUNT(
           DISTINCT CASE
-            WHEN o.paymentStatus = 'paid' AND o.order_status = 'pending'
+            WHEN o.paymentStatus = 'paid'
+             AND o.order_status = 'paid_waiting_seller_confirm'
             THEN o.id
             ELSE NULL
           END

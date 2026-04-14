@@ -1,13 +1,12 @@
 import React from 'react';
 import { useLocation } from 'react-router-dom';
-import { Mail, Phone, MapPin, Facebook, Instagram, Twitter, CarFront } from 'lucide-react';
+import { Mail, Phone, MapPin, CarFront } from 'lucide-react';
+import { FaFacebookF, FaInstagram, FaTwitter } from 'react-icons/fa';
 
 const Footer = () => {
   const location = useLocation();
   const user = JSON.parse(localStorage.getItem('user') || 'null');
 
-  // --- LOGIC CÔ LẬP ---
-  // Ẩn Footer nếu là Seller/Admin đang ở trong các trang quản trị
   const isDashboardPage = location.pathname.startsWith('/seller') || location.pathname.startsWith('/admin');
   const shouldHideFooter = (user?.role === 'seller' || user?.role === 'admin') && isDashboardPage;
 
@@ -18,7 +17,6 @@ const Footer = () => {
       <div className="container mx-auto px-6">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 mb-16">
           
-          {/* Cột 1: Thương hiệu */}
           <div className="space-y-6">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-xl bg-blue-600 flex items-center justify-center shadow-[0_0_20px_rgba(37,99,235,0.3)]">
@@ -32,13 +30,12 @@ const Footer = () => {
               Nền tảng giao dịch siêu xe hạng sang hàng đầu Việt Nam. Nơi niềm đam mê tốc độ và sự đẳng cấp hội tụ.
             </p>
             <div className="flex space-x-5">
-              <SocialIcon Icon={Facebook} hoverColor="hover:text-blue-500" />
-              <SocialIcon Icon={Instagram} hoverColor="hover:text-pink-500" />
-              <SocialIcon Icon={Twitter} hoverColor="hover:text-blue-400" />
+              <SocialIcon Icon={FaFacebookF} hoverColor="hover:text-blue-500" />
+              <SocialIcon Icon={FaInstagram} hoverColor="hover:text-pink-500" />
+              <SocialIcon Icon={FaTwitter} hoverColor="hover:text-blue-400" />
             </div>
           </div>
 
-          {/* Cột 2: Khám phá */}
           <div>
             <h4 className="text-white font-bold text-lg mb-8 uppercase tracking-widest">Khám phá</h4>
             <ul className="space-y-4">
@@ -49,7 +46,6 @@ const Footer = () => {
             </ul>
           </div>
 
-          {/* Cột 3: Hỗ trợ */}
           <div>
             <h4 className="text-white font-bold text-lg mb-8 uppercase tracking-widest">Dịch vụ</h4>
             <ul className="space-y-4">
@@ -60,7 +56,6 @@ const Footer = () => {
             </ul>
           </div>
 
-          {/* Cột 4: Liên hệ */}
           <div>
             <h4 className="text-white font-bold text-lg mb-8 uppercase tracking-widest">Liên hệ</h4>
             <ul className="space-y-5">
@@ -82,7 +77,6 @@ const Footer = () => {
           </div>
         </div>
 
-        {/* Bản quyền */}
         <div className="pt-10 border-t border-white/5 flex flex-col md:flex-row justify-between items-center gap-4 text-gray-600 text-xs font-bold uppercase tracking-widest">
           <p>© 2026 CarHub Project. All Rights Reserved.</p>
           <p className="text-blue-500/50">Designed for Modern Excellence</p>
@@ -92,7 +86,6 @@ const Footer = () => {
   );
 };
 
-// Component phụ cho link
 const FooterLink = ({ href, label }) => (
   <li>
     <a href={href} className="text-gray-500 hover:text-blue-500 font-semibold transition-all duration-300 flex items-center group">
@@ -102,11 +95,10 @@ const FooterLink = ({ href, label }) => (
   </li>
 );
 
-// Component phụ cho icon mạng xã hội
 const SocialIcon = ({ Icon, hoverColor }) => (
-  <Icon 
-    size={22} 
-    className={`text-gray-600 ${hoverColor} cursor-pointer transition-all duration-300 transform hover:scale-110`} 
+  <Icon
+    size={22}
+    className={`text-gray-600 ${hoverColor} cursor-pointer transition-all duration-300 transform hover:scale-110`}
   />
 );
 
