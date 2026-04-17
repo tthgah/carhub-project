@@ -1,12 +1,18 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import Loader from '../../components/ui/Loader';
 import viewingRequestService from '../../services/viewingRequestService';
+import { Search, Clock3, Users } from 'lucide-react';
+import { useSearchParams } from 'react-router-dom';
 
 const ViewRequests = () => {
   const [requests, setRequests] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [updatingId, setUpdatingId] = useState(null);
+  const [searchTerm, setSearchTerm] = useState('');
+
+  const [searchParams] = useSearchParams();
+  const statusFilter = searchParams.get('status') || 'all';
 
   const fetchRequests = async () => {
     try {
@@ -17,6 +23,7 @@ const ViewRequests = () => {
     } catch (err) {
       console.error('Lỗi lấy yêu cầu xem xe:', err);
       setError('Không thể tải danh sách yêu cầu xem xe.');
+      setRequests([]);
     } finally {
       setLoading(false);
     }
@@ -31,8 +38,23 @@ const ViewRequests = () => {
     return new Date(value).toLocaleString('vi-VN');
   };
 
+  const normalizeRequestStatus = (status) => {
+    switch ((status || '').toLowerCase()) {
+      case 'pending':
+        return 'pending';
+      case 'confirmed':
+      case 'approved':
+        return 'confirmed';
+      case 'rejected':
+      case 'cancelled':
+        return 'rejected';
+      default:
+        return 'unknown';
+    }
+  };
+
   const getStatusLabel = (status) => {
-    switch (status) {
+    switch (normalizeRequestStatus(status)) {
       case 'pending':
         return {
           text: 'Chờ xử lý',
@@ -59,36 +81,95 @@ const ViewRequests = () => {
     }
   };
 
-const handleUpdateStatus = async (id, status) => {
-  try {
-    setUpdatingId(id);
-    const res = await viewingRequestService.updateStatus(id, status);
+  const handleUpdateStatus = async (id, status) => {
+    const confirmMessage =
+      status === 'confirmed'
+        ? 'Bạn có chắc muốn xác nhận lịch hẹn xem xe này?'
+        : 'Bạn có chắc muốn từ chối lịch hẹn xem xe này?';
 
-    const updatedStatus =
-      res?.request?.status || status;
+    const confirmed = window.confirm(confirmMessage);
+    if (!confirmed) return;
 
-    setRequests((prev) =>
-      prev.map((item) =>
-        item.id === id ? { ...item, status: updatedStatus } : item
-      )
-    );
-  } catch (err) {
-    console.error('Lỗi cập nhật trạng thái:', err.response?.data || err.message);
-    alert('Không thể cập nhật trạng thái yêu cầu.');
-  } finally {
-    setUpdatingId(null);
-  }
-};
+    try {
+      setUpdatingId(id);
+      const res = await viewingRequestService.updateStatus(id, status);
+
+      const updatedStatus = res?.request?.status || status;
+
+      setRequests((prev) =>
+        prev.map((item) =>
+          item.id === id ? { ...item, status: updatedStatus } : item
+        )
+      );
+    } catch (err) {
+      console.error('Lỗi cập nhật trạng thái:', err.response?.data || err.message);
+      alert('Không thể cập nhật trạng thái yêu cầu.');
+    } finally {
+      setUpdatingId(null);
+    }
+  };
+
+  const filteredRequests = useMemo(() => {
+    return requests.filter((request) => {
+      const normalizedStatus = normalizeRequestStatus(request.status);
+
+      const matchesStatus =
+        statusFilter === 'all' ? true : normalizedStatus === statusFilter;
+
+      const customerName = (request.full_name || '').toLowerCase();
+      const phone = (request.phone_number || '').toLowerCase();
+      const carName = `${request.brand || ''} ${request.model_name || ''}`.toLowerCase();
+      const keyword = searchTerm.trim().toLowerCase();
+
+      const matchesSearch =
+        !keyword ||
+        customerName.includes(keyword) ||
+        phone.includes(keyword) ||
+        carName.includes(keyword);
+
+      return matchesStatus && matchesSearch;
+    });
+  }, [requests, statusFilter, searchTerm]);
+
+  const pageTitle =
+    statusFilter === 'pending'
+      ? 'Lịch hẹn chờ xử lý'
+      : statusFilter === 'confirmed'
+      ? 'Lịch hẹn đã xác nhận'
+      : statusFilter === 'rejected'
+      ? 'Lịch hẹn đã từ chối'
+      : 'Yêu cầu xem xe';
 
   if (loading) return <Loader />;
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-3xl font-bold text-white">Yêu cầu xem xe</h1>
-        <p className="text-gray-500 mt-1">
-          Danh sách khách hàng đã gửi yêu cầu xem xe của bạn.
-        </p>
+    <div className="space-y-8 animate-fade-in">
+      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
+        <div>
+          <h1 className="text-4xl font-black text-white tracking-tighter uppercase">
+            {pageTitle}
+          </h1>
+
+          <p className="text-gray-500 mt-2 font-medium">
+            Tìm thấy{' '}
+            <span className="text-blue-500 font-bold">{filteredRequests.length}</span>{' '}
+            yêu cầu phù hợp.
+          </p>
+        </div>
+
+        <div className="relative group">
+          <Search
+            className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500 group-focus-within:text-blue-500"
+            size={18}
+          />
+          <input
+            type="text"
+            placeholder="Tìm theo khách hàng, số điện thoại, xe..."
+            className="bg-[#111111] border border-white/5 rounded-2xl py-3 pl-12 pr-4 text-sm text-white outline-none focus:border-blue-500/50 transition-all w-80"
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+          />
+        </div>
       </div>
 
       {error && (
@@ -97,33 +178,61 @@ const handleUpdateStatus = async (id, status) => {
         </div>
       )}
 
-      <div className="bg-[#111111] border border-gray-800 rounded-3xl overflow-hidden">
-        {requests.length === 0 ? (
-          <div className="p-10 text-center text-gray-500">
-            Hiện chưa có yêu cầu xem xe nào.
+      <div className="bg-[#111111] border border-white/5 rounded-[32px] overflow-hidden shadow-2xl">
+        {filteredRequests.length === 0 ? (
+          <div className="p-20 text-center flex flex-col items-center justify-center space-y-4">
+            <div className="w-20 h-20 rounded-full bg-white/5 flex items-center justify-center text-gray-600">
+              <Users size={40} />
+            </div>
+            <div>
+              <p className="text-white font-bold text-xl">
+                {searchTerm
+                  ? `Không tìm thấy yêu cầu phù hợp với "${searchTerm}"`
+                  : 'Hiện chưa có yêu cầu xem xe nào'}
+              </p>
+              <p className="text-gray-500 text-sm mt-1">
+                Hãy thử thay đổi từ khóa tìm kiếm hoặc bộ lọc trạng thái.
+              </p>
+            </div>
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left min-w-[1200px]">
-              <thead className="bg-gray-900/50 text-gray-400 text-xs uppercase tracking-wider">
+              <thead className="bg-white/[0.02] border-b border-white/5">
                 <tr>
-                  <th className="p-5">Khách hàng</th>
-                  <th className="p-5">Số điện thoại</th>
-                  <th className="p-5">Xe quan tâm</th>
-                  <th className="p-5">Thời gian muốn xem</th>
-                  <th className="p-5">Lời nhắn</th>
-                  <th className="p-5">Trạng thái</th>
-                  <th className="p-5">Ngày gửi</th>
-                  <th className="p-5 text-right">Hành động</th>
+                  <th className="p-5 text-xs font-black uppercase tracking-[0.2em] text-gray-500">
+                    Khách hàng
+                  </th>
+                  <th className="p-5 text-xs font-black uppercase tracking-[0.2em] text-gray-500">
+                    Số điện thoại
+                  </th>
+                  <th className="p-5 text-xs font-black uppercase tracking-[0.2em] text-gray-500">
+                    Xe quan tâm
+                  </th>
+                  <th className="p-5 text-xs font-black uppercase tracking-[0.2em] text-gray-500">
+                    Thời gian muốn xem
+                  </th>
+                  <th className="p-5 text-xs font-black uppercase tracking-[0.2em] text-gray-500">
+                    Lời nhắn
+                  </th>
+                  <th className="p-5 text-xs font-black uppercase tracking-[0.2em] text-gray-500">
+                    Trạng thái
+                  </th>
+                  <th className="p-5 text-xs font-black uppercase tracking-[0.2em] text-gray-500">
+                    Ngày gửi
+                  </th>
+                  <th className="p-5 text-xs font-black uppercase tracking-[0.2em] text-gray-500 text-right">
+                    Hành động
+                  </th>
                 </tr>
               </thead>
 
-              <tbody className="divide-y divide-gray-800 text-sm">
-                {requests.map((request) => {
+              <tbody className="divide-y divide-white/5 text-sm">
+                {filteredRequests.map((request) => {
                   const status = getStatusLabel(request.status);
 
                   return (
-                    <tr key={request.id} className="hover:bg-white/5 transition">
+                    <tr key={request.id} className="hover:bg-white/[0.02] transition">
                       <td className="p-5 text-white font-medium">
                         {request.full_name || '---'}
                       </td>
@@ -138,8 +247,11 @@ const handleUpdateStatus = async (id, status) => {
                           : `Xe #${request.car_id || '---'}`}
                       </td>
 
-                      <td className="p-5 text-gray-300">
-                        {formatDateTime(request.preferred_time)}
+                      <td className="p-5 text-gray-300 whitespace-nowrap">
+                        <div className="flex items-center gap-2">
+                          <Clock3 size={14} className="text-amber-400" />
+                          <span>{formatDateTime(request.preferred_time)}</span>
+                        </div>
                       </td>
 
                       <td className="p-5 text-gray-300 max-w-[260px]">
@@ -156,17 +268,17 @@ const handleUpdateStatus = async (id, status) => {
                         </span>
                       </td>
 
-                      <td className="p-5 text-gray-500">
+                      <td className="p-5 text-gray-500 whitespace-nowrap">
                         {formatDateTime(request.created_at)}
                       </td>
 
                       <td className="p-5 text-right">
-                        {request.status === 'pending' ? (
+                        {normalizeRequestStatus(request.status) === 'pending' ? (
                           <div className="flex items-center justify-end gap-3">
                             <button
                               onClick={() => handleUpdateStatus(request.id, 'confirmed')}
                               disabled={updatingId === request.id}
-                              className="px-4 py-2 rounded-xl bg-green-600 hover:bg-green-700 text-white font-semibold transition disabled:opacity-50"
+                              className="px-4 py-2 rounded-xl bg-green-600 hover:bg-green-700 text-white font-semibold transition disabled:opacity-50 disabled:cursor-not-allowed"
                             >
                               {updatingId === request.id ? 'Đang xử lý...' : 'Xác nhận'}
                             </button>
@@ -174,7 +286,7 @@ const handleUpdateStatus = async (id, status) => {
                             <button
                               onClick={() => handleUpdateStatus(request.id, 'rejected')}
                               disabled={updatingId === request.id}
-                              className="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white font-semibold transition disabled:opacity-50"
+                              className="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white font-semibold transition disabled:opacity-50 disabled:cursor-not-allowed"
                             >
                               {updatingId === request.id ? 'Đang xử lý...' : 'Từ chối'}
                             </button>

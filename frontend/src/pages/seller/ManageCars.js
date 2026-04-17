@@ -12,16 +12,17 @@ const ManageCars = () => {
     const [searchTerm, setSearchTerm] = useState('');
 
     const [searchParams] = useSearchParams();
-    const statusFilter = searchParams.get('status');
+    const statusFilter = searchParams.get('status') || 'all';
 
     useEffect(() => {
         const fetchMyCars = async () => {
             try {
                 setLoading(true);
                 const res = await API.get('/cars/seller/my-cars');
-                setMyCars(res.data);
+                setMyCars(Array.isArray(res.data) ? res.data : []);
             } catch (err) {
                 console.error('Lỗi lấy danh sách xe:', err);
+                setMyCars([]);
             } finally {
                 setLoading(false);
             }
@@ -29,11 +30,36 @@ const ManageCars = () => {
         fetchMyCars();
     }, []);
 
+    const normalizeCarStatus = (status) => {
+        switch ((status || '').toLowerCase()) {
+            case 'approved':
+            case 'active':
+            case 'confirmed':
+                return 'active';
+
+            case 'pending':
+                return 'pending';
+
+            case 'rejected':
+            case 'hidden':
+            case 'inactive':
+                return 'rejected';
+
+            default:
+                return 'unknown';
+        }
+    };
+
     const filteredCars = useMemo(() => {
         return myCars.filter((car) => {
-            const matchesStatus = statusFilter ? car.status === statusFilter : true;
+            const normalizedStatus = normalizeCarStatus(car.status);
 
-            const carName = `${car.brand} ${car.model_name}`.toLowerCase();
+            const matchesStatus =
+                statusFilter === 'all'
+                    ? true
+                    : normalizedStatus === statusFilter;
+
+            const carName = `${car.brand || ''} ${car.model_name || ''}`.toLowerCase();
             const matchesSearch = carName.includes(searchTerm.toLowerCase());
 
             return matchesStatus && matchesSearch;
@@ -60,10 +86,12 @@ const ManageCars = () => {
     };
 
     const pageTitle =
-        statusFilter === 'approved'
+        statusFilter === 'active'
             ? 'Xe đang niêm yết'
             : statusFilter === 'pending'
             ? 'Đang chờ phê duyệt'
+            : statusFilter === 'rejected'
+            ? 'Bài đăng bị từ chối'
             : 'Tổng kho xe của tôi';
 
     if (loading) return <Loader />;

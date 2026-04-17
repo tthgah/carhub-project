@@ -22,19 +22,27 @@ const formatCurrency = (amount) => {
   }).format(Number(amount) || 0);
 };
 
-// CẬP NHẬT LOGIC TRẠNG THÁI MỚI TẠI ĐÂY
 const getStatusConfig = (paymentStatus, orderStatus) => {
-  // Seller đã xác nhận
-  if (orderStatus === 'confirmed') {
+  const normalizedPaymentStatus = String(paymentStatus || '').toLowerCase();
+  const normalizedOrderStatus = String(orderStatus || '').toLowerCase();
+
+  // Người bán đã xác nhận
+  if (
+    normalizedOrderStatus === 'confirmed' ||
+    normalizedOrderStatus === 'payment_confirmed'
+  ) {
     return {
-      label: 'Đã phê duyệt',
+      label: 'Đã xác nhận',
       className: 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/20',
       icon: <CheckCircle2 size={15} />
     };
   }
 
-  // Buyer đã thanh toán, đang chờ seller xác nhận
-  if (paymentStatus === 'paid') {
+  // Đã thanh toán thành công, đang chờ người bán xác nhận
+  if (
+    normalizedPaymentStatus === 'paid' ||
+    normalizedOrderStatus === 'paid_waiting_seller_confirm'
+  ) {
     return {
       label: 'Đã thanh toán - Chờ xác nhận',
       className: 'bg-amber-500/15 text-amber-400 border border-amber-500/20',
@@ -43,7 +51,10 @@ const getStatusConfig = (paymentStatus, orderStatus) => {
   }
 
   // Thanh toán lỗi / đơn bị hủy
-  if (orderStatus === 'cancelled' || paymentStatus === 'failed') {
+  if (
+    normalizedOrderStatus === 'cancelled' ||
+    normalizedPaymentStatus === 'failed'
+  ) {
     return {
       label: 'Thanh toán thất bại',
       className: 'bg-rose-500/15 text-rose-400 border border-rose-500/20',
@@ -116,7 +127,10 @@ const OrderVehicleCard = ({ item }) => {
 const OrderDetailModal = ({ order, onClose }) => {
   if (!order) return null;
 
-  const statusConfig = getStatusConfig(order.paymentStatus, order.status || order.order_status);
+  const statusConfig = getStatusConfig(
+    order.paymentStatus,
+    order.status || order.order_status
+  );
   const items = Array.isArray(order.items) ? order.items : [];
 
   return (

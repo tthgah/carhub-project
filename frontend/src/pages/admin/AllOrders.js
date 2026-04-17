@@ -108,29 +108,34 @@ const AllOrders = () => {
     }
   };
 
-  const normalizedOrderStatus = (status) => {
-    switch ((status || '').toLowerCase()) {
-      case 'pending':
-        return 'pending';
+const normalizedOrderStatus = (status) => {
+  switch ((status || '').toLowerCase()) {
+    case 'paid_waiting_seller_confirm':
+      return 'pending'; // 👉 Chờ xử lí
 
-      case 'confirmed':
-      case 'approved':
-      case 'processing':
-        return 'processing';
+    case 'pending':
+      return 'pending';
 
-      case 'completed':
-      case 'success':
-        return 'completed';
+    case 'confirmed':
+      return 'completed'; // 👉 Hoàn tất
 
-      case 'cancelled':
-      case 'canceled':
-      case 'rejected':
-        return 'cancelled';
+    case 'approved':
+    case 'processing':
+      return 'processing';
 
-      default:
-        return 'unknown';
-    }
-  };
+    case 'completed':
+    case 'success':
+      return 'completed';
+
+    case 'cancelled':
+    case 'canceled':
+    case 'rejected':
+      return 'cancelled';
+
+    default:
+      return 'unknown';
+  }
+};
 
   const getOrderStatusLabel = (status) => {
     switch (normalizedOrderStatus(status)) {

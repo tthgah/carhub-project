@@ -217,10 +217,6 @@ const Profile = () => {
                 <div className="flex items-center gap-4"><div className="w-12 h-12 bg-[#A50064] rounded-xl flex items-center justify-center font-black">M</div><p className="font-black uppercase text-sm">Ví MoMo</p></div>
                 {selectedPayment === 'momo' ? <CheckCircle2 className="text-pink-500" size={24}/> : <div className="w-6 h-6 rounded-full border-2 border-gray-800"></div>}
               </div>
-              <div onClick={() => setSelectedPayment('zalopay')} className={`p-6 border-2 rounded-2xl flex items-center justify-between cursor-pointer transition ${selectedPayment === 'zalopay' ? 'border-blue-500 bg-blue-500/5' : 'border-gray-800'}`}>
-                <div className="flex items-center gap-4"><div className="w-12 h-12 bg-[#008FE5] rounded-xl flex items-center justify-center font-black">Z</div><p className="font-black uppercase text-sm">Ví ZaloPay</p></div>
-                {selectedPayment === 'zalopay' ? <CheckCircle2 className="text-blue-500" size={24}/> : <div className="w-6 h-6 rounded-full border-2 border-gray-800"></div>}
-              </div>
             </div>
           </div>
         );

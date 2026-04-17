@@ -202,7 +202,7 @@ const Dashboard = () => {
           value={stats.activeCars}
           icon={<Car className="text-blue-500" />}
           trend="Hoạt động"
-          onClick={() => navigate('/seller/my-cars')}
+          onClick={() => navigate('/seller/manage-cars?status=active')}
         />
 
         <StatCard
@@ -211,7 +211,7 @@ const Dashboard = () => {
           icon={<Clock3 className="text-amber-500" />}
           trend="Đang xử lý"
           highlight
-          onClick={() => navigate('/seller/my-cars')}
+          onClick={() => navigate('/seller/manage-cars?status=pending')}
         />
 
         <StatCard
@@ -219,7 +219,7 @@ const Dashboard = () => {
           value={stats.viewingRequests}
           icon={<Users className="text-purple-500" />}
           trend="Lịch hẹn"
-          onClick={() => navigate('/seller/viewing-requests')}
+          onClick={() => navigate('/seller/view-requests?status=pending')}
         />
 
         <StatCard
@@ -227,7 +227,7 @@ const Dashboard = () => {
           value={stats.transactionRequests}
           icon={<ClipboardList className="text-emerald-500" />}
           trend="Đơn hàng"
-          onClick={() => navigate('/seller/orders')}
+          onClick={() => navigate('/seller/orders?status=pending')}
         />
       </div>
 

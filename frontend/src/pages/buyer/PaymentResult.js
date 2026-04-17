@@ -12,6 +12,8 @@ import {
   CircleDashed,
 } from 'lucide-react';
 
+const DEFAULT_DEPOSIT = 50000000;
+
 const formatCurrency = (amount) => {
   return new Intl.NumberFormat('vi-VN', {
     style: 'currency',
@@ -26,48 +28,81 @@ const PaymentResult = () => {
   const [loading, setLoading] = useState(true);
   const [message, setMessage] = useState('');
   const [resultStatus, setResultStatus] = useState('pending');
+  const [paymentData, setPaymentData] = useState(null);
 
   const orderId = params.get('orderId');
-  const status = params.get('status');
-  const amount = params.get('amount');
-  const method = params.get('method');
+  const method = params.get('method') || 'momo';
+  const resultCode = params.get('resultCode');
 
   useEffect(() => {
     const handlePaymentResult = async () => {
       try {
-        if (!orderId || !status) {
-          setMessage('Thiếu thông tin thanh toán');
+        if (!orderId) {
+          setMessage('Thiếu mã đơn hàng để kiểm tra kết quả thanh toán.');
           setResultStatus('failed');
-          setLoading(false);
           return;
         }
 
-        if (status === 'success' || status === 'failed') {
-          await API.post('/payment/fake-result', {
-            orderId,
-            status,
-          });
+        const isGatewaySuccess = Number(resultCode) === 0;
 
-          if (status === 'success') {
-            cartService.clearCart?.();
-            setMessage('Thanh toán cọc thành công. Đơn hàng của bạn đã được xác nhận.');
-            setResultStatus('success');
-          } else {
-            setMessage('Thanh toán không thành công. Bạn có thể thử lại hoặc chọn phương thức khác.');
-            setResultStatus('failed');
-          }
-        } else if (status === 'created') {
-          setMessage('Đơn hàng đã được tạo thành công.');
-          setResultStatus('created');
-        } else {
-          setMessage('Trạng thái thanh toán không hợp lệ.');
+        const res = await API.get(`/payment/status/${orderId}`);
+        const data = res.data;
+        setPaymentData(data);
+
+        const paymentStatus = String(data?.paymentStatus || '').toLowerCase();
+        const orderStatus = String(
+          data?.orderStatus || data?.order_status || ''
+        ).toLowerCase();
+
+        if (paymentStatus === 'failed') {
+          setMessage(
+            'Thanh toán không thành công hoặc đã bị hủy. Bạn có thể thử lại.'
+          );
           setResultStatus('failed');
+          return;
         }
+
+        if (
+          orderStatus === 'payment_confirmed' ||
+          orderStatus === 'confirmed'
+        ) {
+          cartService.clearCart?.();
+          setMessage(
+            'Thanh toán thành công và người bán đã xác nhận đơn hàng của bạn.'
+          );
+          setResultStatus('confirmed');
+          return;
+        }
+
+        if (
+          paymentStatus === 'paid' ||
+          orderStatus === 'paid_waiting_seller_confirm' ||
+          isGatewaySuccess
+        ) {
+          cartService.clearCart?.();
+          setMessage('THANH TOÁN THÀNH CÔNG - CHỜ NGƯỜI BÁN XÁC NHẬN');
+          setResultStatus('success');
+          return;
+        }
+
+        if (
+          paymentStatus === 'unpaid' ||
+          orderStatus === 'pending_payment'
+        ) {
+          setMessage(
+            'Đơn hàng đã được tạo nhưng chưa ghi nhận thanh toán. Vui lòng kiểm tra lại giao dịch.'
+          );
+          setResultStatus('created');
+          return;
+        }
+
+        setMessage('Không xác định được trạng thái thanh toán của đơn hàng.');
+        setResultStatus('failed');
       } catch (error) {
-        console.error(error);
+        console.error('PaymentResult error:', error);
         setMessage(
           error?.response?.data?.message ||
-            'Có lỗi xảy ra khi xử lý kết quả thanh toán'
+            'Có lỗi xảy ra khi kiểm tra kết quả thanh toán'
         );
         setResultStatus('failed');
       } finally {
@@ -76,12 +111,71 @@ const PaymentResult = () => {
     };
 
     handlePaymentResult();
-  }, [orderId, status]);
+  }, [orderId, resultCode]);
+
+  useEffect(() => {
+    if (
+      (resultStatus !== 'success' && resultStatus !== 'pending') ||
+      !orderId
+    ) {
+      return;
+    }
+
+    const interval = setInterval(async () => {
+      try {
+        const res = await API.get(`/payment/status/${orderId}`);
+        const data = res.data;
+
+        setPaymentData(data);
+
+        const paymentStatus = String(data?.paymentStatus || '').toLowerCase();
+        const orderStatus = String(
+          data?.orderStatus || data?.order_status || ''
+        ).toLowerCase();
+
+        if (paymentStatus === 'failed') {
+          setMessage(
+            'Thanh toán không thành công hoặc đã bị hủy. Bạn có thể thử lại.'
+          );
+          setResultStatus('failed');
+          return;
+        }
+
+        if (
+          orderStatus === 'payment_confirmed' ||
+          orderStatus === 'confirmed'
+        ) {
+          cartService.clearCart?.();
+          setMessage(
+            'Thanh toán thành công và người bán đã xác nhận đơn hàng của bạn.'
+          );
+          setResultStatus('confirmed');
+          return;
+        }
+
+        if (
+          paymentStatus === 'paid' ||
+          orderStatus === 'paid_waiting_seller_confirm'
+        ) {
+          cartService.clearCart?.();
+          setMessage('THANH TOÁN THÀNH CÔNG - CHỜ NGƯỜI BÁN XÁC NHẬN');
+          setResultStatus('success');
+        }
+      } catch (error) {
+        console.error('Auto refresh payment status error:', error);
+      }
+    }, 5000);
+
+    return () => clearInterval(interval);
+  }, [resultStatus, orderId]);
 
   const resultMeta = useMemo(() => {
-    if (resultStatus === 'success') {
+    if (resultStatus === 'success' || resultStatus === 'confirmed') {
       return {
-        title: 'Thanh toán thành công',
+        title:
+          resultStatus === 'confirmed'
+            ? 'Đã xác nhận thanh toán'
+            : 'Thanh toán thành công',
         icon: CheckCircle2,
         iconWrap: 'bg-emerald-500/15 text-emerald-400',
         titleColor: 'text-emerald-400',
@@ -90,9 +184,12 @@ const PaymentResult = () => {
       };
     }
 
-    if (resultStatus === 'created') {
+    if (resultStatus === 'created' || resultStatus === 'pending') {
       return {
-        title: 'Đơn hàng đã được tạo',
+        title:
+          resultStatus === 'pending'
+            ? 'Đang xử lý thanh toán'
+            : 'Đơn hàng đã được tạo',
         icon: FileCheck2,
         iconWrap: 'bg-amber-500/15 text-amber-400',
         titleColor: 'text-amber-400',
@@ -113,46 +210,48 @@ const PaymentResult = () => {
 
   const paymentMethodLabel = useMemo(() => {
     if (method === 'momo') return 'MoMo';
-    if (method === 'zalopay') return 'ZaloPay';
-    if (resultStatus === 'created') return 'Đơn hàng đã tạo';
-    return 'ZaloPay';
-  }, [method, resultStatus]);
+    return 'MoMo';
+  }, [method]);
 
   const paymentStepLabel = useMemo(() => {
+    if (resultStatus === 'confirmed') {
+      return 'Người bán đã xác nhận thanh toán';
+    }
+
     if (resultStatus === 'success') {
-      if (method === 'momo') return 'Thanh toán cọc thành công qua MoMo';
-      if (method === 'zalopay') return 'Thanh toán cọc thành công qua ZaloPay';
-      return 'Thanh toán cọc thành công';
+      return 'Thanh toán thành công - chờ người bán xác nhận';
+    }
+
+    if (resultStatus === 'pending') {
+      return 'Đang xử lý thanh toán';
     }
 
     if (resultStatus === 'created') {
-      return 'Đơn hàng đang chờ xử lý';
+      return 'Đơn hàng đã được tạo, chưa ghi nhận thanh toán';
     }
 
-    if (method === 'momo') return 'Thanh toán MoMo chưa hoàn tất';
-    if (method === 'zalopay') return 'Thanh toán ZaloPay chưa hoàn tất';
-    return 'Thanh toán chưa hoàn tất';
-  }, [resultStatus, method]);
+    return 'Thanh toán MoMo chưa hoàn tất';
+  }, [resultStatus]);
 
   const paymentStepDesc = useMemo(() => {
+    if (resultStatus === 'confirmed') {
+      return 'Đơn hàng của bạn đã được người bán xác nhận sau khi nhận thanh toán cọc.';
+    }
+
     if (resultStatus === 'success') {
-      return 'Hệ thống đã cập nhật trạng thái thanh toán cho đơn hàng của bạn.';
+      return 'Hệ thống đã ghi nhận giao dịch thành công. Đơn hàng hiện đang chờ người bán xác nhận.';
+    }
+
+    if (resultStatus === 'pending') {
+      return 'Hệ thống đang xử lý trạng thái thanh toán của đơn hàng.';
     }
 
     if (resultStatus === 'created') {
-      return 'Đơn hàng của bạn đã được ghi nhận và đang chờ xác nhận từ hệ thống.';
+      return 'Đơn hàng đã tồn tại trong hệ thống nhưng chưa ghi nhận thanh toán thành công.';
     }
 
-    if (method === 'momo') {
-      return 'Bạn có thể thử lại với cổng thanh toán MoMo demo hoặc chọn phương thức khác.';
-    }
-
-    if (method === 'zalopay') {
-      return 'Bạn có thể thử lại với cổng thanh toán ZaloPay demo hoặc chọn phương thức khác.';
-    }
-
-    return 'Bạn có thể thử lại với cổng thanh toán demo hoặc chọn phương thức khác.';
-  }, [resultStatus, method]);
+    return 'Bạn có thể quay lại trang thanh toán để thử lại giao dịch.';
+  }, [resultStatus]);
 
   const ResultIcon = resultMeta.icon;
 
@@ -207,7 +306,11 @@ const PaymentResult = () => {
                     <span>Số tiền cọc</span>
                   </div>
                   <p className="mt-3 text-xl font-bold">
-                    {amount ? formatCurrency(amount) : '50.000.000 ₫'}
+                    {formatCurrency(
+                      paymentData?.depositAmount ||
+                        paymentData?.deposit_amount ||
+                        DEFAULT_DEPOSIT
+                    )}
                   </p>
                 </div>
 
@@ -239,16 +342,16 @@ const PaymentResult = () => {
                   <div className="flex gap-4">
                     <div
                       className={`w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 ${
-                        resultStatus === 'success'
+                        resultStatus === 'success' || resultStatus === 'confirmed'
                           ? 'bg-emerald-500/15 text-emerald-400'
-                          : resultStatus === 'created'
+                          : resultStatus === 'created' || resultStatus === 'pending'
                           ? 'bg-amber-500/15 text-amber-400'
                           : 'bg-rose-500/15 text-rose-400'
                       }`}
                     >
-                      {resultStatus === 'success' ? (
+                      {resultStatus === 'success' || resultStatus === 'confirmed' ? (
                         <CheckCircle2 size={18} />
-                      ) : resultStatus === 'created' ? (
+                      ) : resultStatus === 'created' || resultStatus === 'pending' ? (
                         <FileCheck2 size={18} />
                       ) : (
                         <XCircle size={18} />
@@ -267,7 +370,9 @@ const PaymentResult = () => {
                     <div>
                       <p className="font-semibold">Bước tiếp theo</p>
                       <p className="text-slate-400 text-sm mt-1">
-                        Nhân viên sẽ liên hệ xác nhận đơn và hướng dẫn hoàn tất thủ tục nhận xe.
+                        {resultStatus === 'confirmed'
+                          ? 'Bạn có thể theo dõi đơn hàng và chờ hướng dẫn bàn giao xe từ người bán.'
+                          : 'Người bán sẽ kiểm tra giao dịch và xác nhận đơn hàng của bạn trong bước tiếp theo.'}
                       </p>
                     </div>
                   </div>

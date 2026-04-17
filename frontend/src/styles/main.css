@@ -17,19 +17,21 @@ body {
   margin: 0;
   -webkit-font-smoothing: antialiased;
 }
-
-/* Hiệu ứng kính mờ cho các phần tử đặc biệt */
-.glass-effect {
-  background: rgba(17, 17, 17, 0.8);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(37, 99, 235, 0.2);
+.hero-swiper .swiper-pagination {
+  bottom: 28px !important;
 }
 
-/* Gradient Text cho tiêu đề */
-.text-gradient-blue {
-  background: linear-gradient(to right, var(--accent-blue), var(--primary-blue));
-  background-clip: text;        /* chuẩn */
-  -webkit-background-clip: text; /* Chrome/Safari */
-  -webkit-text-fill-color: transparent;
+.hero-swiper .swiper-pagination-bullet {
+  width: 8px;
+  height: 8px;
+  background: rgba(255, 255, 255, 0.45);
+  opacity: 1;
+  transition: all 0.3s ease;
+}
+
+.hero-swiper .swiper-pagination-bullet-active {
+  width: 24px;
+  border-radius: 999px;
+  background: #3b82f6;
+  box-shadow: 0 0 18px rgba(59, 130, 246, 0.35);
 }

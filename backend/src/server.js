@@ -20,6 +20,7 @@ const userRoutes = require('./routes/userRoutes');
 const viewingRequestRoutes = require('./routes/viewingRequestRoutes');
 const activityLogRoutes = require('./routes/activityLogRoutes');
 
+
 // 2. MIDDLEWARES HỆ THỐNG
 app.use(cors());
 app.use(express.json());
