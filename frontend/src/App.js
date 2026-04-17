@@ -23,6 +23,10 @@ import Cart from './pages/buyer/Cart';
 import Checkout from './pages/buyer/Checkout';
 import MyOrders from './pages/buyer/MyOrders';
 import PaymentResult from "./pages/buyer/PaymentResult";
+<<<<<<< HEAD
+=======
+
+>>>>>>> 577a6473924156764bd0d7d7ab68acb81805588c
 
 // --- SELLER PAGES ---
 import SellerDashboard from './pages/seller/Dashboard';

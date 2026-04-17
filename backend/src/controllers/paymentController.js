@@ -97,7 +97,11 @@ const paymentController = {
         amount: deposit_amount,
         payUrl: momoResult.payUrl,
         deeplink: momoResult.deeplink || null,
+<<<<<<< HEAD
 qrCodeUrl: momoResult.qrCodeUrl || null,
+=======
+        qrCodeUrl: momoResult.qrCodeUrl || null,
+>>>>>>> 577a6473924156764bd0d7d7ab68acb81805588c
         requestId: momoResult.requestId || null,
         momoOrderId: momoResult.orderId || null,
         message: 'Tạo link thanh toán MoMo thành công',
@@ -114,6 +118,7 @@ qrCodeUrl: momoResult.qrCodeUrl || null,
 
   // ================= MOMO IPN =================
   // MoMo sẽ gọi vào đây để báo kết quả thanh toán
+<<<<<<< HEAD
 
 momoIpn: async (req, res) => {
   try {
@@ -121,6 +126,10 @@ momoIpn: async (req, res) => {
     console.log('=== MOMO IPN HIT ===');
     console.log('IPN BODY:', req.body);
     
+=======
+momoIpn: async (req, res) => {
+  try {
+>>>>>>> 577a6473924156764bd0d7d7ab68acb81805588c
     const {
       orderId: momoOrderId,
       resultCode,
@@ -177,7 +186,12 @@ momoIpn: async (req, res) => {
     });
   }
 },
+<<<<<<< HEAD
 
+  // ================= MOMO RETURN =================
+  // Redirect người dùng quay về từ MoMo
+  momoReturn: async (req, res) => {
+=======
   // ================= MOMO RETURN =================
   // Redirect người dùng quay về từ MoMo
   momoReturn: async (req, res) => {
@@ -216,12 +230,51 @@ momoIpn: async (req, res) => {
 
   // ================= CHECK STATUS =================
   checkStatus: async (req, res) => {
+>>>>>>> 577a6473924156764bd0d7d7ab68acb81805588c
+    try {
+      const { orderId, resultCode } = req.query;
+
+      if (!orderId) {
+        return res.status(400).json({ message: 'Thiếu orderId' });
+      }
+
+      const order = await Order.getById(orderId);
+
+      if (!order) {
+        return res.status(404).json({ message: 'Không tìm thấy đơn hàng' });
+      }
+
+<<<<<<< HEAD
+      return res.json({
+        success: Number(resultCode) === 0,
+        orderId: order.id,
+        paymentStatus: order.paymentStatus,
+        orderStatus: order.order_status,
+        resultCode: Number(resultCode),
+        message:
+          Number(resultCode) === 0
+            ? 'Thanh toán thành công, chờ người bán xác nhận'
+            : 'Thanh toán thất bại hoặc bị hủy',
+      });
+    } catch (error) {
+      console.error('momoReturn Error:', error);
+      return res.status(500).json({
+        success: false,
+        message: 'Không thể xử lý dữ liệu trả về từ MoMo',
+      });
+    }
+  },
+
+  // ================= CHECK STATUS =================
+  checkStatus: async (req, res) => {
     try {
       const order = await Order.getById(req.params.orderId);
 if (!order) {
         return res.status(404).json({ message: 'Không tìm thấy đơn hàng' });
       }
 
+=======
+>>>>>>> 577a6473924156764bd0d7d7ab68acb81805588c
       if (Number(order.buyer_id) !== Number(req.user.id)) {
         return res.status(403).json({ message: 'Bạn không có quyền xem đơn hàng này' });
       }

@@ -112,7 +112,11 @@ const createMomoPayment = async (amount, orderId, extra = {}) => {
     requestType,
     autoCapture: true,
     extraData,
+<<<<<<< HEAD
 orderGroupId: '',
+=======
+    orderGroupId: '',
+>>>>>>> 577a6473924156764bd0d7d7ab68acb81805588c
     signature,
   };
 
@@ -161,4 +165,8 @@ orderGroupId: '',
 
 module.exports = {
   createMomoPayment,
+<<<<<<< HEAD
 };
+=======
+};
+>>>>>>> 577a6473924156764bd0d7d7ab68acb81805588c

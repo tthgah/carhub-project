@@ -43,6 +43,7 @@ const PaymentResult = () => {
           return;
         }
 
+<<<<<<< HEAD
         const isGatewaySuccess = Number(resultCode) === 0;
 
         const res = await API.get(`/payment/status/${orderId}`);
@@ -58,6 +59,50 @@ const PaymentResult = () => {
           setMessage(
             'Thanh toán không thành công hoặc đã bị hủy. Bạn có thể thử lại.'
           );
+=======
+        const res = await API.get(`/payment/status/${orderId}`);
+        const data = res.data;
+
+        setPaymentData(data);
+
+        const paymentStatus = data?.paymentStatus;
+        const orderStatus = data?.orderStatus;
+
+        if (
+          paymentStatus === 'paid' &&
+          orderStatus === 'paid_waiting_seller_confirm'
+        ) {
+          cartService.clearCart?.();
+          setMessage(
+            'Thanh toán cọc thành công. Đơn hàng của bạn hiện đang chờ người bán xác nhận.'
+          );
+          setResultStatus('success');
+        } else if (paymentStatus === 'paid' && orderStatus === 'payment_confirmed') {
+          cartService.clearCart?.();
+          setMessage(
+            'Thanh toán cọc đã hoàn tất và người bán đã xác nhận đơn hàng của bạn.'
+          );
+          setResultStatus('confirmed');
+        } else if (paymentStatus === 'failed') {
+          setMessage(
+            'Thanh toán không thành công hoặc đã bị hủy. Bạn có thể thử lại.'
+          );
+          setResultStatus('failed');
+        } else if (paymentStatus === 'unpaid' || orderStatus === 'pending_payment') {
+          if (Number(resultCode) === 0) {
+            setMessage(
+              'Giao dịch đã được gửi đi, hệ thống đang chờ MoMo cập nhật kết quả thanh toán.'
+            );
+            setResultStatus('pending');
+          } else {
+            setMessage(
+              'Đơn hàng đã được tạo nhưng chưa ghi nhận thanh toán. Vui lòng kiểm tra lại giao dịch.'
+            );
+            setResultStatus('created');
+          }
+        } else {
+          setMessage('Không xác định được trạng thái thanh toán của đơn hàng.');
+>>>>>>> 577a6473924156764bd0d7d7ab68acb81805588c
           setResultStatus('failed');
           return;
         }
@@ -112,6 +157,7 @@ const PaymentResult = () => {
 
     handlePaymentResult();
   }, [orderId, resultCode]);
+<<<<<<< HEAD
 
   useEffect(() => {
     if (
@@ -168,6 +214,8 @@ const PaymentResult = () => {
 
     return () => clearInterval(interval);
   }, [resultStatus, orderId]);
+=======
+>>>>>>> 577a6473924156764bd0d7d7ab68acb81805588c
 
   const resultMeta = useMemo(() => {
     if (resultStatus === 'success' || resultStatus === 'confirmed') {
@@ -188,7 +236,11 @@ const PaymentResult = () => {
       return {
         title:
           resultStatus === 'pending'
+<<<<<<< HEAD
             ? 'Đang xử lý thanh toán'
+=======
+            ? 'Đang chờ cập nhật thanh toán'
+>>>>>>> 577a6473924156764bd0d7d7ab68acb81805588c
             : 'Đơn hàng đã được tạo',
         icon: FileCheck2,
         iconWrap: 'bg-amber-500/15 text-amber-400',
@@ -219,11 +271,19 @@ const PaymentResult = () => {
     }
 
     if (resultStatus === 'success') {
+<<<<<<< HEAD
       return 'Thanh toán thành công - chờ người bán xác nhận';
     }
 
     if (resultStatus === 'pending') {
       return 'Đang xử lý thanh toán';
+=======
+      return 'Thanh toán cọc thành công qua MoMo';
+    }
+
+    if (resultStatus === 'pending') {
+      return 'Đang chờ hệ thống cập nhật thanh toán';
+>>>>>>> 577a6473924156764bd0d7d7ab68acb81805588c
     }
 
     if (resultStatus === 'created') {
@@ -239,11 +299,19 @@ const PaymentResult = () => {
     }
 
     if (resultStatus === 'success') {
+<<<<<<< HEAD
       return 'Hệ thống đã ghi nhận giao dịch thành công. Đơn hàng hiện đang chờ người bán xác nhận.';
     }
 
     if (resultStatus === 'pending') {
       return 'Hệ thống đang xử lý trạng thái thanh toán của đơn hàng.';
+=======
+      return 'Hệ thống đã ghi nhận thanh toán và đang chờ người bán xác nhận đơn hàng.';
+    }
+
+    if (resultStatus === 'pending') {
+      return 'MoMo có thể đang xử lý hoặc hệ thống chưa nhận được IPN. Vui lòng chờ thêm trong giây lát.';
+>>>>>>> 577a6473924156764bd0d7d7ab68acb81805588c
     }
 
     if (resultStatus === 'created') {
@@ -306,11 +374,15 @@ const PaymentResult = () => {
                     <span>Số tiền cọc</span>
                   </div>
                   <p className="mt-3 text-xl font-bold">
+<<<<<<< HEAD
                     {formatCurrency(
                       paymentData?.depositAmount ||
                         paymentData?.deposit_amount ||
                         DEFAULT_DEPOSIT
                     )}
+=======
+                    {formatCurrency(paymentData?.depositAmount || DEFAULT_DEPOSIT)}
+>>>>>>> 577a6473924156764bd0d7d7ab68acb81805588c
                   </p>
                 </div>
 

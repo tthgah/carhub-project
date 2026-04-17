@@ -104,7 +104,11 @@ const Checkout = () => {
 
   return (
     <div className="min-h-screen bg-[#050816] text-white">
+<<<<<<< HEAD
 <div className="max-w-7xl mx-auto px-4 lg:px-6 py-8 md:py-12">
+=======
+      <div className="max-w-7xl mx-auto px-4 lg:px-6 py-8 md:py-12">
+>>>>>>> 577a6473924156764bd0d7d7ab68acb81805588c
         <div className="mb-12">
           <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
             <div>
@@ -282,7 +286,11 @@ const Step = ({ number, label, active, done }) => (
   <div className={`flex items-center gap-2 px-3 py-1 rounded-xl ${active ? 'bg-blue-600/20 text-blue-400' : 'text-gray-600'}`}>
     <span
       className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-black ${
+<<<<<<< HEAD
 active ? 'bg-blue-600 text-white' : done ? 'bg-emerald-500 text-white' : 'bg-white/10'
+=======
+        active ? 'bg-blue-600 text-white' : done ? 'bg-emerald-500 text-white' : 'bg-white/10'
+>>>>>>> 577a6473924156764bd0d7d7ab68acb81805588c
       }`}
     >
       {done ? '✓' : number}
